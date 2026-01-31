@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Quebra-Cabeça</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #1e1e1e;
+        color: white;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100vh;
+        margin: 0;
+    }
+
+    h1 {
+        margin-bottom: 10px;
+    }
+
+    #puzzle {
+        width: 300px;
+        height: 400px;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        grid-template-rows: repeat(2, 1fr);
+        gap: 2px;
+    }
+
+    .piece {
+        background-image: url("puzzle.jpg");
+        background-size: 300px 400px;
+        cursor: pointer;
+        border: 1px solid #000;
+    }
+
+    #victory {
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,0.9);
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+    }
+
+    #victory img {
+        max-width: 80%;
+        border-radius: 12px;
+        margin-bottom: 20px;
+    }
+
+    button {
+        padding: 10px 20px;
+        font-size: 16px;
+        cursor: pointer;
+    }
+</style>
+</head>
+<body>
+
+<h1>Monte o quebra-cabeça 🧩</h1>
+
+<div id="puzzle"></div>
+
+<div id="victory">
+    <h2>🎉 Você venceu! 🎉</h2>
+    <img src="vitoria.jpg" alt="Vitória">
+    <button onclick="location.reload()">Jogar novamente</button>
+</div>
+
+<!-- 🎵 Música de vitória -->
+<audio id="victorySound" src="joao-de-barro.mp3"></audio>
+
+<script>
+const puzzle = document.getElementById("puzzle");
+const victory = document.getElementById("victory");
+const victorySound = document.getElementById("victorySound");
+
+let positions = [];
+
+for (let i = 0; i < 6; i++) {
+    positions.push(i);
+}
+
+positions.sort(() => Math.random() - 0.5);
+
+let selected = null;
+
+positions.forEach((pos, index) => {
+    const div = document.createElement("div");
+    div.className = "piece";
+    div.dataset.correct = index;
+    div.dataset.current = pos;
+
+    const x = (pos % 3) * -100;
+    const y = Math.floor(pos / 3) * -200;
+
+    div.style.backgroundPosition = `${x}px ${y}px`;
+
+    div.addEventListener("click", () => {
+        if (!selected) {
+            selected = div;
+            div.style.outline = "3px solid yellow";
+        } else {
+            swapPieces(selected, div);
+            selected.style.outline = "none";
+            selected = null;
+            checkWin();
+        }
+    });
+
+    puzzle.appendChild(div);
+});
+
+function swapPieces(a, b) {
+    const tempPos = a.style.backgroundPosition;
+    a.style.backgroundPosition = b.style.backgroundPosition;
+    b.style.backgroundPosition = tempPos;
+
+    const tempData = a.dataset.current;
+    a.dataset.current = b.dataset.current;
+    b.dataset.current = tempData;
+}
+
+function checkWin() {
+    const pieces = document.querySelectorAll(".piece");
+    let correct = true;
+
+    pieces.forEach((piece, index) => {
+        if (piece.dataset.current != index) {
+            correct = false;
+        }
+    });
+
+    if (correct) {
+        setTimeout(() => {
+            victory.style.display = "flex";
+            victorySound.currentTime = 0;
+            victorySound.play();
+        }, 400);
+    }
+}
+</script>
+
+</body>
+</html>
